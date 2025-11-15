@@ -11,6 +11,7 @@ namespace EchoServer
     public class NetworkStreamWrapper : IServerNetworkStream
     {
         private readonly NetworkStream _stream;
+        private bool _disposed = false;
 
         public NetworkStreamWrapper(NetworkStream stream)
         {
@@ -27,6 +28,21 @@ namespace EchoServer
             return _stream.WriteAsync(buffer, 0, count, token);
         }
 
-        public void Dispose() => _stream.Dispose();
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_disposed) return;
+
+            if (disposing)
+            {
+                _stream?.Dispose();
+            }
+            _disposed = true;
+        }
     }
 }

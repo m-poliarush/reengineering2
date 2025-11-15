@@ -62,7 +62,7 @@ public class EchoServerTests
             });
 
         // Act
-        await _server.HandleClientAsync(_clientMock.Object, CancellationToken.None);
+        await EchoServer.EchoServer.HandleClientAsync(_clientMock.Object, CancellationToken.None);
 
         // Assert
         _streamMock.Verify(
@@ -80,7 +80,7 @@ public class EchoServerTests
             .ReturnsAsync(0);
 
         // Act
-        await _server.HandleClientAsync(_clientMock.Object, CancellationToken.None);
+        await EchoServer.EchoServer.HandleClientAsync(_clientMock.Object, CancellationToken.None);
 
         // Assert
         _streamMock.Verify(

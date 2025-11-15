@@ -11,7 +11,9 @@ namespace EchoServer
     public class TcpClientWrapper : IServerTcpClient
     {
         private readonly TcpClient _client;
-        private IServerNetworkStream _streamWrapper;
+
+        private IServerNetworkStream? _streamWrapper;
+        private bool _disposed = false;
 
         public TcpClientWrapper(TcpClient client)
         {
@@ -28,6 +30,24 @@ namespace EchoServer
         }
 
         public void Close() => _client.Close();
-        public void Dispose() => _client.Dispose();
+
+        public void Dispose()
+        {
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (_disposed) return;
+
+            if (disposing)
+            {
+                _streamWrapper?.Dispose();
+                _client?.Dispose();
+            }
+
+            _disposed = true;
+        }
     }
 }

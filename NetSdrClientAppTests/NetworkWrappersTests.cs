@@ -51,15 +51,18 @@ namespace NetSdrClientAppTests
             using var serverClientWrapper = await acceptTask;
             using var serverStreamWrapper = serverClientWrapper.GetStream();
 
-            await clientStream.WriteAsync(testBytes, 0, testBytes.Length);
+            await clientStream.WriteAsync(testBytes.AsMemory(), CancellationToken.None);
             int bytesRead = await serverStreamWrapper.ReadAsync(readBuffer, 0, readBuffer.Length, CancellationToken.None);
             await serverStreamWrapper.WriteAsync(readBuffer, 0, bytesRead, CancellationToken.None);
-            int echoBytesRead = await clientStream.ReadAsync(readBuffer, 0, readBuffer.Length);
+            int echoBytesRead = await clientStream.ReadAsync(readBuffer.AsMemory(), CancellationToken.None);
 
             // Assert
             var echoMessage = Encoding.UTF8.GetString(readBuffer, 0, echoBytesRead);
-            Assert.That(echoMessage, Is.EqualTo(testMessage));
-            Assert.That(bytesRead, Is.EqualTo(testBytes.Length));
+            Assert.Multiple(() =>
+            {
+                Assert.That(echoMessage, Is.EqualTo(testMessage), "Повідомлення не співпало");
+                Assert.That(bytesRead, Is.EqualTo(testBytes.Length), "Кількість байт не співпала");
+            });
         }
     }
 }

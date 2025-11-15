@@ -55,7 +55,7 @@ namespace EchoServer
             Console.WriteLine("Server shutdown.");
         }
 
-        internal async Task HandleClientAsync(IServerTcpClient client, CancellationToken token)
+        internal static async Task HandleClientAsync(IServerTcpClient client, CancellationToken token)
         {
             using (IServerNetworkStream stream = client.GetStream())
             {

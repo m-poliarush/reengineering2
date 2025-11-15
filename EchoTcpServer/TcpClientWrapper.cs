@@ -20,7 +20,6 @@ namespace EchoServer
 
         public IServerNetworkStream GetStream()
         {
-            // Використовуємо "ліниву" ініціалізацію
             if (_streamWrapper == null)
             {
                 _streamWrapper = new NetworkStreamWrapper(_client.GetStream());

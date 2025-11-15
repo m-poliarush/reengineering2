@@ -16,11 +16,11 @@ namespace EchoServer
 {
     public class EchoServer
     {
-        // Тепер ми залежимо від інтерфейсу, а не від TcpListener
+
         private readonly IServerTcpListener _listener;
         private readonly CancellationTokenSource _cancellationTokenSource;
 
-        // Впроваджуємо (inject) залежність через конструктор
+
         public EchoServer(IServerTcpListener listener)
         {
             _listener = listener;
@@ -36,11 +36,9 @@ namespace EchoServer
             {
                 try
                 {
-                    // Приймаємо нашого "абстрактного" клієнта
                     IServerTcpClient client = await _listener.AcceptTcpClientAsync();
                     Console.WriteLine("Client connected.");
 
-                    // Запускаємо обробку (тепер це нестатичний метод)
                     _ = Task.Run(() => HandleClientAsync(client, _cancellationTokenSource.Token));
                 }
                 catch (ObjectDisposedException)
@@ -57,10 +55,8 @@ namespace EchoServer
             Console.WriteLine("Server shutdown.");
         }
 
-        // ❗️ Став 'internal' (замість 'private') і нестатичним
         internal async Task HandleClientAsync(IServerTcpClient client, CancellationToken token)
         {
-            // Використовуємо наші абстрактні інтерфейси
             using (IServerNetworkStream stream = client.GetStream())
             {
                 try
@@ -97,13 +93,10 @@ namespace EchoServer
 
         public static async Task Main(string[] args)
         {
-            // --- Секція композиції (Composition Root) ---
-            // 'Main' тепер відповідає за створення РЕАЛЬНИХ об'єктів
 
             var listener = new TcpListenerWrapper(IPAddress.Any, 5000);
-            EchoServer server = new EchoServer(listener); // Впроваджуємо реальний listener
+            EchoServer server = new EchoServer(listener);
 
-            // --- Кінець секції композиції ---
 
             // Start the server in a separate task
             _ = Task.Run(() => server.StartAsync());

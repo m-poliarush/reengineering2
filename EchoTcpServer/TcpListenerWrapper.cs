@@ -21,7 +21,7 @@ namespace EchoServer
         public async Task<IServerTcpClient> AcceptTcpClientAsync()
         {
             var client = await _listener.AcceptTcpClientAsync();
-            return new TcpClientWrapper(client); // Повертаємо нашу обгортку
+            return new TcpClientWrapper(client);
         }
 
         public void Start() => _listener.Start();

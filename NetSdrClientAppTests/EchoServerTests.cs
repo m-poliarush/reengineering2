@@ -19,7 +19,6 @@ public class EchoServerTests
     [SetUp]
     public void Setup()
     {
-
         _listenerMock = new Mock<IServerTcpListener>();
         _clientMock = new Mock<IServerTcpClient>();
         _streamMock = new Mock<IServerNetworkStream>();
@@ -42,11 +41,9 @@ public class EchoServerTests
     {
         // Arrange
         var inputData = Encoding.UTF8.GetBytes("hello");
-
         int callCount = 0;
 
         _streamMock.Setup(s => s.ReadAsync(It.IsAny<byte[]>(), 0, It.IsAny<int>(), It.IsAny<CancellationToken>()))
-
             .Callback<byte[], int, int, CancellationToken>((buffer, offset, count, token) =>
             {
                 if (callCount == 0)
@@ -54,16 +51,13 @@ public class EchoServerTests
                     inputData.CopyTo(buffer, 0);
                 }
             })
-
             .ReturnsAsync(() =>
             {
                 callCount++;
-
                 if (callCount == 1)
                 {
                     return inputData.Length;
                 }
-
                 return 0;
             });
 
@@ -91,9 +85,40 @@ public class EchoServerTests
         // Assert
         _streamMock.Verify(
             s => s.WriteAsync(It.IsAny<byte[]>(), 0, It.IsAny<int>(), It.IsAny<CancellationToken>()),
-            Times.Never() 
+            Times.Never()
         );
-
         _clientMock.Verify(c => c.Close(), Times.Once());
+    }
+
+    [Test]
+    public async Task StartAsync_CoversHappyPathAndObjectDisposedException()
+    {
+        // Arrange
+        _listenerMock.SetupSequence(l => l.AcceptTcpClientAsync())
+            .ReturnsAsync(_clientMock.Object)
+            .ThrowsAsync(new ObjectDisposedException("Listener stopped"));
+
+        // Act
+        await _server.StartAsync();
+
+        // Assert
+        _listenerMock.Verify(l => l.Start(), Times.Once());
+        _listenerMock.Verify(l => l.AcceptTcpClientAsync(), Times.Exactly(2));
+    }
+
+    [Test]
+    public async Task StartAsync_CoversGenericExceptionAndContinues()
+    {
+        // Arrange
+        _listenerMock.SetupSequence(l => l.AcceptTcpClientAsync())
+            .ThrowsAsync(new Exception("Generic test error"))
+            .ThrowsAsync(new ObjectDisposedException("Stopping loop"));
+
+        // Act
+        await _server.StartAsync();
+
+        // Assert
+        _listenerMock.Verify(l => l.Start(), Times.Once());
+        _listenerMock.Verify(l => l.AcceptTcpClientAsync(), Times.Exactly(2));
     }
 }

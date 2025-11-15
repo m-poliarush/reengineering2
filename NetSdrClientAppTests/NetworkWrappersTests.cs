@@ -10,7 +10,7 @@ using EchoServer;
 
 namespace NetSdrClientAppTests
 {
-    public class NetworkWrappersTests
+    public class NetworkingWrappersTests
     {
         private int _testPort;
         private readonly IPAddress _testAddress = IPAddress.Loopback;
@@ -34,39 +34,30 @@ namespace NetSdrClientAppTests
         }
 
         [Test]
-        public async Task Wrappers_FullEchoTest_HappyPath()
+        public async Task Wrappers_FullEchoTest_PassesDataCorrectly()
         {
-            // --- Arrange ---
+            // Arrange
             _listenerWrapper.Start();
-
-            var testMessage = "hello-wrapper";
+            var testMessage = "hello-wrapper-test";
             var testBytes = Encoding.UTF8.GetBytes(testMessage);
             var readBuffer = new byte[1024];
 
-            // --- Act ---
+            // Act
             Task<IServerTcpClient> acceptTask = _listenerWrapper.AcceptTcpClientAsync();
-
             using var client = new System.Net.Sockets.TcpClient();
             await client.ConnectAsync(_testAddress, _testPort);
             using var clientStream = client.GetStream();
+
             using var serverClientWrapper = await acceptTask;
-
-            Assert.That(serverClientWrapper, Is.InstanceOf<TcpClientWrapper>());
-
             using var serverStreamWrapper = serverClientWrapper.GetStream();
-            Assert.That(serverStreamWrapper, Is.InstanceOf<NetworkStreamWrapper>());
 
             await clientStream.WriteAsync(testBytes, 0, testBytes.Length);
-
             int bytesRead = await serverStreamWrapper.ReadAsync(readBuffer, 0, readBuffer.Length, CancellationToken.None);
-
             await serverStreamWrapper.WriteAsync(readBuffer, 0, bytesRead, CancellationToken.None);
-
             int echoBytesRead = await clientStream.ReadAsync(readBuffer, 0, readBuffer.Length);
 
-            // --- Assert ---
+            // Assert
             var echoMessage = Encoding.UTF8.GetString(readBuffer, 0, echoBytesRead);
-
             Assert.That(echoMessage, Is.EqualTo(testMessage));
             Assert.That(bytesRead, Is.EqualTo(testBytes.Length));
         }

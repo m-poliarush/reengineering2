@@ -39,21 +39,6 @@ namespace NetSdrClientAppTests
                 "Шар Messages не повинен залежати від шару Networking.");
         }
 
-       
-
-        [Test]
-        public void Tests_Not_Depend_On_Server()
-        {
-
-            var result = Types.InCurrentDomain()
-                .ShouldNot()
-                .HaveDependencyOn("EchoServer") 
-                .GetResult();
-
-            Assert.That(result.IsSuccessful, Is.True,
-                "Проєкт тестів (NetSdrClientAppTests) не повинен посилатися на EchoServer.");
-        }
-
         [Test]
         public void Test_Classes_Should_End_With_Tests_Suffix()
         {

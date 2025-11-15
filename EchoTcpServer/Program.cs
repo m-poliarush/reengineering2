@@ -1,42 +1,46 @@
 ﻿using System;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EchoServer.Interfaces;
 
 /// <summary>
 /// This program was designed for test purposes only
 /// Not for a review
 /// </summary>
+[assembly: InternalsVisibleTo("NetSdrClientAppTests")]
 namespace EchoServer
 {
     public class EchoServer
     {
-        private readonly int _port;
-        private TcpListener _listener;
+        // Тепер ми залежимо від інтерфейсу, а не від TcpListener
+        private readonly IServerTcpListener _listener;
         private readonly CancellationTokenSource _cancellationTokenSource;
 
-
-        public EchoServer(int port)
+        // Впроваджуємо (inject) залежність через конструктор
+        public EchoServer(IServerTcpListener listener)
         {
-            _port = port;
+            _listener = listener;
             _cancellationTokenSource = new CancellationTokenSource();
         }
 
         public async Task StartAsync()
         {
-            _listener = new TcpListener(IPAddress.Any, _port);
             _listener.Start();
-            Console.WriteLine($"Server started on port {_port}.");
+            Console.WriteLine("Server started.");
 
             while (!_cancellationTokenSource.Token.IsCancellationRequested)
             {
                 try
                 {
-                    TcpClient client = await _listener.AcceptTcpClientAsync();
+                    // Приймаємо нашого "абстрактного" клієнта
+                    IServerTcpClient client = await _listener.AcceptTcpClientAsync();
                     Console.WriteLine("Client connected.");
 
+                    // Запускаємо обробку (тепер це нестатичний метод)
                     _ = Task.Run(() => HandleClientAsync(client, _cancellationTokenSource.Token));
                 }
                 catch (ObjectDisposedException)
@@ -44,14 +48,20 @@ namespace EchoServer
                     // Listener has been closed
                     break;
                 }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error accepting client: {ex.Message}");
+                }
             }
 
             Console.WriteLine("Server shutdown.");
         }
 
-        private static async Task HandleClientAsync(TcpClient client, CancellationToken token)
+        // ❗️ Став 'internal' (замість 'private') і нестатичним
+        internal async Task HandleClientAsync(IServerTcpClient client, CancellationToken token)
         {
-            using (NetworkStream stream = client.GetStream())
+            // Використовуємо наші абстрактні інтерфейси
+            using (IServerNetworkStream stream = client.GetStream())
             {
                 try
                 {
@@ -87,14 +97,20 @@ namespace EchoServer
 
         public static async Task Main(string[] args)
         {
-            EchoServer server = new EchoServer(5000);
+            // --- Секція композиції (Composition Root) ---
+            // 'Main' тепер відповідає за створення РЕАЛЬНИХ об'єктів
+
+            var listener = new TcpListenerWrapper(IPAddress.Any, 5000);
+            EchoServer server = new EchoServer(listener); // Впроваджуємо реальний listener
+
+            // --- Кінець секції композиції ---
 
             // Start the server in a separate task
             _ = Task.Run(() => server.StartAsync());
 
             string host = "127.0.0.1"; // Target IP
             int port = 60000;          // Target Port
-            int intervalMilliseconds = 5000; // Send every 3 seconds
+            int intervalMilliseconds = 5000; // Send every 5 seconds
 
             using (var sender = new UdpTimedSender(host, port))
             {

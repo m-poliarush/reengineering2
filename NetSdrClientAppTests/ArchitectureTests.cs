@@ -22,7 +22,7 @@ namespace NetSdrClientAppTests
                 .GetResult();
 
             Assert.That(result.IsSuccessful, Is.True,
-                "Клієнтський додаток не повинен мати прямої залежності від EchoServer (видаліть ProjectReference або using).");
+                "Клієнтський додаток не повинен мати прямої залежності від EchoServer.");
         }
 
         [Test]

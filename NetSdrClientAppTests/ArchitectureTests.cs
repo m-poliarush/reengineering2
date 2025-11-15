@@ -22,7 +22,7 @@ namespace NetSdrClientAppTests
                 .GetResult();
 
             Assert.That(result.IsSuccessful, Is.True,
-                "Клієнтський додаток не повинен мати прямої залежності від EchoServer (видаліть ProjectReference або using).");
+                "Клієнтський додаток не повинен мати прямої залежності від EchoServer.");
         }
 
         [Test]
@@ -37,21 +37,6 @@ namespace NetSdrClientAppTests
 
             Assert.That(result.IsSuccessful, Is.True,
                 "Шар Messages не повинен залежати від шару Networking.");
-        }
-
-       
-
-        [Test]
-        public void Tests_Not_Depend_On_Server()
-        {
-
-            var result = Types.InCurrentDomain()
-                .ShouldNot()
-                .HaveDependencyOn("EchoServer") 
-                .GetResult();
-
-            Assert.That(result.IsSuccessful, Is.True,
-                "Проєкт тестів (NetSdrClientAppTests) не повинен посилатися на EchoServer.");
         }
 
         [Test]

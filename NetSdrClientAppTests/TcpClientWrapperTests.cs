@@ -35,7 +35,7 @@ namespace NetSdrClientAppTests
             // Arrange
             int port = StartServerAndGetPort();
 
-            var acceptTask = _testListener.AcceptTcpClientAsync();
+            var acceptTask = _testListener!.AcceptTcpClientAsync();
             var clientWrapper = new TcpClientWrapper(_testHost, port);
 
             // Act (Connect)
@@ -86,7 +86,7 @@ namespace NetSdrClientAppTests
             // Act
             clientWrapper.Connect();
 
-            var serverClientTask = _testListener.AcceptTcpClientAsync();
+            var serverClientTask = _testListener!.AcceptTcpClientAsync();
             await clientWrapper.SendMessageAsync(messageToSend);
             var serverClient = await serverClientTask;
 

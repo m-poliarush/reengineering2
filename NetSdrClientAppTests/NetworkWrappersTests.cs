@@ -37,7 +37,7 @@ namespace NetSdrClientAppTests
         public async Task Wrappers_FullEchoTest_PassesDataCorrectly()
         {
             // Arrange
-            _listenerWrapper.Start();
+            _listenerWrapper!.Start();
             var testMessage = "hello-wrapper-test";
             var testBytes = Encoding.UTF8.GetBytes(testMessage);
             var readBuffer = new byte[1024];

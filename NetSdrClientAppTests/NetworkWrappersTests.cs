@@ -14,7 +14,7 @@ namespace NetSdrClientAppTests
     {
         private int _testPort;
         private readonly IPAddress _testAddress = IPAddress.Loopback;
-        private IServerTcpListener _listenerWrapper;
+        private TcpListenerWrapper? _listenerWrapper;
 
         [SetUp]
         public void Setup()
@@ -37,7 +37,7 @@ namespace NetSdrClientAppTests
         public async Task Wrappers_FullEchoTest_PassesDataCorrectly()
         {
             // Arrange
-            _listenerWrapper.Start();
+            _listenerWrapper!.Start();
             var testMessage = "hello-wrapper-test";
             var testBytes = Encoding.UTF8.GetBytes(testMessage);
             var readBuffer = new byte[1024];
@@ -58,11 +58,11 @@ namespace NetSdrClientAppTests
 
             // Assert
             var echoMessage = Encoding.UTF8.GetString(readBuffer, 0, echoBytesRead);
-            Assert.Multiple(() =>
+            using (Assert.EnterMultipleScope())
             {
                 Assert.That(echoMessage, Is.EqualTo(testMessage), "Повідомлення не співпало");
                 Assert.That(bytesRead, Is.EqualTo(testBytes.Length), "Кількість байт не співпала");
-            });
+            }
         }
     }
 }

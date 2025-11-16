@@ -12,7 +12,7 @@ namespace NetSdrClientAppTests
     [TestFixture]
     public class TcpClientWrapperTests
     {
-        private TcpListener _testListener;
+        private TcpListener? _testListener;
         private string _testHost = "127.0.0.1";
 
         [TearDown]
@@ -35,15 +35,18 @@ namespace NetSdrClientAppTests
             // Arrange
             int port = StartServerAndGetPort();
 
-            var acceptTask = _testListener.AcceptTcpClientAsync();
+            var acceptTask = _testListener!.AcceptTcpClientAsync();
             var clientWrapper = new TcpClientWrapper(_testHost, port);
 
             // Act (Connect)
             clientWrapper.Connect();
             TcpClient serverSideClient = await acceptTask;
 
-            Assert.That(serverSideClient.Connected, Is.True, "Сервер не прийняв клієнта");
-            Assert.That(clientWrapper.Connected, Is.True, "Wrapper не вважає себе підключеним");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(serverSideClient.Connected, Is.True, "Сервер не прийняв клієнта");
+                Assert.That(clientWrapper.Connected, Is.True, "Wrapper не вважає себе підключеним");
+            }
 
             // Act (Disconnect)
             clientWrapper.Disconnect();
@@ -83,7 +86,7 @@ namespace NetSdrClientAppTests
             // Act
             clientWrapper.Connect();
 
-            var serverClientTask = _testListener.AcceptTcpClientAsync();
+            var serverClientTask = _testListener!.AcceptTcpClientAsync();
             await clientWrapper.SendMessageAsync(messageToSend);
             var serverClient = await serverClientTask;
 

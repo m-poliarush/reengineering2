@@ -12,7 +12,7 @@ namespace EchoServer
     {
         private readonly TcpClient _client;
 
-        private IServerNetworkStream? _streamWrapper;
+        private NetworkStreamWrapper? _streamWrapper;
         private bool _disposed = false;
 
         public TcpClientWrapper(TcpClient client)

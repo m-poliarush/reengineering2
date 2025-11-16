@@ -30,13 +30,16 @@ namespace NetSdrClientAppTests
             var actualCode = BitConverter.ToInt16(codeBytes.ToArray());
 
             //Assert
-            Assert.That(headerBytes.Count(), Is.EqualTo(2));
-            Assert.That(msg.Length, Is.EqualTo(actualLength));
-            Assert.That(type, Is.EqualTo(actualType));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(headerBytes.Count(), Is.EqualTo(2));
+                Assert.That(msg.Length, Is.EqualTo(actualLength));
+                Assert.That(type, Is.EqualTo(actualType));
 
-            Assert.That(actualCode, Is.EqualTo((short)code));
+                Assert.That(actualCode, Is.EqualTo((short)code));
 
-            Assert.That(parametersBytes.Count(), Is.EqualTo(parametersLength));
+                Assert.That(parametersBytes.Count(), Is.EqualTo(parametersLength));
+            }
         }
 
         [Test]
@@ -57,15 +60,15 @@ namespace NetSdrClientAppTests
             var actualLength = num - ((int)actualType << 13);
 
             //Assert
-            Assert.That(headerBytes.Count(), Is.EqualTo(2));
-            Assert.That(msg.Length, Is.EqualTo(actualLength));
-            Assert.That(type, Is.EqualTo(actualType));
-
-            Assert.That(parametersBytes.Count(), Is.EqualTo(parametersLength));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(headerBytes.Count(), Is.EqualTo(2));
+                Assert.That(msg.Length, Is.EqualTo(actualLength));
+                Assert.That(type, Is.EqualTo(actualType));
+                Assert.That(parametersBytes.Count(), Is.EqualTo(parametersLength));
+            }
         }
 
-        //TODO: add more NetSdrMessageHelper tests
-       
 
         [Test]
         public void TranslateMessage_DataItem_Success()
@@ -84,11 +87,14 @@ namespace NetSdrClientAppTests
             bool success = NetSdrMessageHelper.TranslateMessage(msg, out var actualType, out var actualCode, out var actualSeqNum, out var actualBody);
 
             // Assert
-            Assert.That(success, Is.True);
-            Assert.That(actualType, Is.EqualTo(type));
-            Assert.That(actualCode, Is.EqualTo(NetSdrMessageHelper.ControlItemCodes.None));
-            Assert.That(actualSeqNum, Is.EqualTo(seqNum));
-            Assert.That(actualBody, Is.EqualTo(parameters));
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(success, Is.True);
+                Assert.That(actualType, Is.EqualTo(type));
+                Assert.That(actualCode, Is.EqualTo(NetSdrMessageHelper.ControlItemCodes.None));
+                Assert.That(actualSeqNum, Is.EqualTo(seqNum));
+                Assert.That(actualBody, Is.EqualTo(parameters));
+            }
         }
     }
 }
